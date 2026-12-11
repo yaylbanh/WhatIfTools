@@ -1,0 +1,33 @@
+# Bí mật - không bao giờ commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Cấu hình Claude riêng từng máy
+.claude/settings.local.json
+
+# Python / Node
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+
+# File media nặng (lưu ngoài git)
+livrables/**/*.mp4
+livrables/**/*.mov
+livrables/**/*.webm
+livrables/**/*.wav
+livrables/**/*.mp3
+livrables/**/*.png
+livrables/**/*.jpg
+
+# Hệ điều hành
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Dữ liệu từng video do tool sinh ra (kịch bản gốc nằm ở sources/)
+du_an/

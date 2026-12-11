@@ -1,0 +1,89 @@
+# ============================================================
+#  WhatIfTools - CẤU HÌNH
+#  Đổi AI ở bước nào: sửa dòng "nha_cung_cap" của bước đó (hoặc dùng nút Cài đặt trong app).
+#  KHÔNG ghi khóa API ở đây. Khóa nằm trong file .env (xem .env.example).
+# ============================================================
+
+[chung]
+ngan_sach_moi_video_usd = 5.0  # chạm trần thì tool tự dừng
+chay_song_song = 3              # số việc gọi API cùng lúc
+so_lan_thu_lai = 2              # lỗi mạng/API tạm thời thì thử lại bấy nhiêu lần
+
+# ------------------------------------------------------------
+# M2 - PHÂN TÍCH CẢNH
+#   nha_cung_cap: "9router" | "mock" (mock = chia cảnh máy móc, miễn phí, để thử tool)
+# ------------------------------------------------------------
+[phan_tich]
+nha_cung_cap = "9router"
+so_tu_moi_canh = [8, 22]        # mỗi cảnh khoảng 3–7 giây đọc
+
+[phan_tich.9router]
+base_url = "http://localhost:20128/v1"
+model = "cx/gpt-6-luna"        # ĐIỀN tên model trong 9Router (giống ô Model của dub-voice)
+timeout_giay = 600
+temperature = 0.2
+ep_tra_json = true             # gửi response_format=json_object; model nào báo lỗi thì đổi thành false
+# Nếu 9Router có đặt API key: ghi vào .env, biến NINE_ROUTER_API_KEY
+
+# ------------------------------------------------------------
+# M3 - GIỌNG ĐỌC
+#   nha_cung_cap: "ai33" | "elevenlabs" | "vbee" | "mock"
+# ------------------------------------------------------------
+[giong]
+nha_cung_cap = "vbee"
+toc_do = 0.9
+khoang_nghi_giua_canh = 0.25    # giây im lặng sau mỗi cảnh (dùng khi ghép)
+
+[giong.ai33]
+base_url = "https://api.ai33.pro"
+voice_id = ""                  # ĐIỀN. Xem danh sách: whatif ds-giong ai33 --nha vbee
+# URL hỏi trạng thái task. Tài liệu ai33 ghi "Common / GET Task" nhưng chưa hiện URL rõ;
+# nếu tool báo 404 thì mở trang API Document của ai33, mục Common, rồi sửa dòng này.
+task_url = "https://api.ai33.pro/v1/task/{task_id}"
+pronunciation_dictionary_id = 0 # 0 = không dùng
+
+[giong.elevenlabs]
+voice_id = ""                  # ĐIỀN voice ID ElevenLabs
+model_id = "eleven_multilingual_v2"
+
+[giong.vbee]
+voice_id = "fbfc49f6f2cc41b5ba44efc71921d23c_vc" # ĐIỀN voiceCode Vbee, vd: hn_male_manhdung_news_48k-fhg (chọn được trong Cài đặt của app)
+base_url = "https://api.vbee.vn"
+# Khóa: VBEE_APP_ID và VBEE_TOKEN trong .env
+
+# ------------------------------------------------------------
+# GIÁ ƯỚC TÍNH (để tính trần ngân sách) - sửa theo giá thật
+# ------------------------------------------------------------
+[gia_uoc_tinh_usd]
+phan_tich_moi_lan = 0.0         # 9Router dùng gói có sẵn
+giong_moi_1000_ky_tu = 0.01
+
+# ẢNH / VIDEO: làm từng cảnh, mỗi nút chỉ chạy một bước.
+[hinh_video]
+nha_cung_cap = "9router"
+video_nha_cung_cap = "apimart" # Khóa video của người dùng được cấp bởi APIMart.
+phong_cach = "Hoạt hình người que 2D đơn giản: đầu tròn, tay chân là nét mảnh, thân hình gọn, biểu cảm khuôn mặt rõ ràng. Dùng màu áo, kiểu tóc hoặc phụ kiện đơn giản riêng để phân biệt từng nhân vật và giữ chúng nhất quán. Bối cảnh Việt Nam tối giản, ít chi tiết, màu phẳng, dễ hiểu hành động. Không ảnh chụp, không người thật, không dựng 3D, không chữ hay logo."
+video_model = "minimax/h3-max-turbo/image-to-video"
+video_do_phan_giai = "480P"
+gia_video_moi_giay_usd = 0.025
+timeout_giay = 900
+poll_giay = 3
+video_dau_vao = "prompt"
+video_am_thanh = "ai"
+
+[hinh_video.9router]
+base_url = "http://localhost:20128/v1"
+model = "cx/gpt-image-2"       # Chọn riêng trong Cài đặt > Vẽ ảnh (9Router).
+size = "1280x720"              # Có thể chọn kích thước riêng nếu model hỗ trợ; prompt cảnh yêu cầu 16:9.
+timeout_giay = 600
+gia_moi_anh_usd = 0.0          # 0 = chưa đặt giá / theo gói đang dùng, KHÔNG khẳng định miễn phí.
+
+[hinh_video.fal]
+model = "fal-ai/flux-2/flash"
+model_tham_chieu = "fal-ai/flux-2/flash/edit"
+gia_moi_mp_usd = 0.005
+
+[hinh_video.apimart]
+model = "MiniMax-H3-Max"
+resolution = "480P"
+gia_moi_giay_usd = 0.0         # App lấy giá tài khoản trước khi xác nhận tạo clip.
